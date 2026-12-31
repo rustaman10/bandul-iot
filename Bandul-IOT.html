@@ -1,0 +1,1415 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F3EFE6">
+<title>Bandul-IOT</title>
+<style>
+:root{
+  --bg:#F3EFE6;--paper:#FBF9F4;--panel2:#F1ECE2;
+  --ink:#18202E;--ink2:#4B5363;--ink3:#868B95;--line:#DDD6C7;--line2:#C7BEAB;
+  --acc:#C2410C;--acc-d:#9A3412;--blue:#1D4E89;--green:#2F7D4F;--red:#B42318;
+  --grid:rgba(24,32,46,.055);--grid2:rgba(24,32,46,.12);
+  --shadow:0 1px 2px rgba(24,32,46,.05),0 14px 34px -22px rgba(24,32,46,.4);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:ui-monospace,"Cascadia Mono","SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --r:8px;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2.5px solid var(--acc);outline-offset:2px}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.serif{font-family:var(--serif)}
+.cap{font:600 11px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)}
+.ico{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Header ===== */
+header{flex:none;z-index:20;background:var(--paper);border-bottom:3px double var(--ink)}
+.hwrap{max-width:1280px;margin:auto;padding:10px 16px;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;margin-right:auto}
+.mark{width:40px;height:40px;border:1.5px solid var(--ink);border-radius:50%;display:grid;place-items:center;flex:none;background:var(--paper);color:var(--ink)}
+.brand h1{font:600 21px/1 var(--serif);letter-spacing:-.01em;white-space:nowrap}
+.brand h1 i{color:var(--acc)}
+.brand .sub{font-size:12px;color:var(--ink3);margin-top:4px;white-space:nowrap}
+.status{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.st{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 12px;border:1px solid var(--line2);border-radius:999px;background:var(--paper);font:500 12px/1 var(--sans);white-space:nowrap;color:var(--ink2)}
+.st.mono{font:500 12px/1 var(--mono)}
+.st .dot{width:7px;height:7px;border-radius:50%;background:var(--ink3);flex:none}
+.st.ok .dot{background:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 22%,transparent)}
+.st.bad{border-color:var(--red);color:var(--red)}
+.st.bad .dot{background:var(--red);animation:blink 1.2s infinite}
+.st.tof.ok{border-color:var(--green);color:var(--green)}
+.st.peran{font-weight:700;letter-spacing:.02em}
+.st.peran .ico{width:15px;height:15px}
+.st.peran.k{background:var(--green);border-color:var(--green);color:#fff}
+.st.peran.l{background:var(--blue);border-color:var(--blue);color:#fff}
+@keyframes blink{50%{opacity:.25}}
+.lims{gap:4px;padding:0 4px 0 12px}
+.lims .lbl{font:600 11px/1 var(--mono);letter-spacing:.1em;color:var(--ink3);margin-right:2px}
+.lim{display:inline-flex;align-items:center;justify-content:center;gap:4px;height:24px;min-width:40px;padding:0 8px;border-radius:999px;border:1px solid var(--red);background:var(--red);font:700 11px/1 var(--mono);color:#fff;transition:background .15s,border-color .15s}
+.lim::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.lim.hit{background:var(--green);border-color:var(--green)}
+
+/* ===== Navigasi melayang ===== */
+.sc{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:2px;padding:5px;
+  border:1px solid var(--line2);border-radius:999px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:0 2px 4px rgba(24,32,46,.06),0 18px 40px -14px rgba(24,32,46,.45);overflow-x:auto;scrollbar-width:none;max-width:calc(100% - 24px)}
+.sc::-webkit-scrollbar{display:none}
+.sc button{display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;padding:8px 14px;border-radius:999px;font-size:13px;color:var(--ink2);white-space:nowrap;transition:background .15s,color .15s}
+.sc button:hover{color:var(--ink);background:var(--paper)}
+.sc button.act{background:var(--ink);color:var(--paper)}
+.sc .sep{width:1px;height:18px;background:var(--line2);margin:0 4px;flex:none}
+.sc button.kal.act{background:var(--blue)}
+.sc button.cetak{color:var(--acc);font-weight:650}
+.sc button:disabled,.sc button:disabled:hover{opacity:.4;cursor:not-allowed;background:transparent;color:var(--ink2)}
+.menu-btn{display:none;align-items:center;gap:8px;height:40px;padding:0 12px 0 14px;border:1px solid var(--ink);border-radius:999px;background:var(--paper);font-size:14px;font-weight:600}
+.menu-btn[aria-expanded=true]{background:var(--ink);color:var(--paper)}
+.scrim{display:none;position:fixed;inset:0;z-index:25;background:rgba(10,12,16,.35)}
+.scrim.open{display:block}
+
+/* ===== Halaman per section ===== */
+main{flex:1;min-height:0;overflow:auto;width:100%;max-width:1280px;margin:0 auto;padding:16px 16px 84px}
+.page{display:none;height:100%}
+.page.act{display:flex;flex-direction:column;animation:pin .25s ease-out}
+@keyframes pin{from{opacity:0;transform:translateY(6px)}}
+.page>.panel{flex:1;min-height:0;display:flex;flex-direction:column;padding:16px 18px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.sec-h{flex:none;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.badge-ic{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);display:grid;place-items:center;flex:none;position:relative;background:var(--paper)}
+.badge-ic .ico{width:19px;height:19px}
+.badge-ic b{position:absolute;right:-6px;bottom:-4px;font:700 10px var(--mono);background:var(--acc);color:#fff;border-radius:999px;padding:1px 5px}
+.sec-h .t{flex:1;min-width:180px}
+.sec-h h2{font:600 21px/1.2 var(--serif);letter-spacing:-.005em}
+.sec-h p{font-size:13px;color:var(--ink2);margin-top:2px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* ===== Kop & kaki halaman cetak (hanya tampil saat dicetak) ===== */
+.print-head{display:none;flex:none;align-items:center;gap:14px;padding-bottom:7px;border-bottom:3px double var(--ink)}
+.ph-brand{display:flex;align-items:center;gap:10px;min-width:0}
+.ph-brand .mark{width:34px;height:34px}
+.ph-brand b{display:block;font:600 18px/1 var(--serif)}
+.ph-brand b i{color:var(--acc)}
+.ph-brand small{display:block;font-size:10.5px;color:var(--ink3);margin-top:3px;white-space:nowrap}
+.ph-tab{flex:1;text-align:center;min-width:0}
+.ph-tab .cap{display:block;font-size:9.5px;color:var(--acc)}
+.ph-tab b{font:600 15px/1.2 var(--serif)}
+.ph-status{justify-content:flex-end;gap:4px;flex-wrap:nowrap}
+.ph-status .st{height:22px;padding:0 8px;gap:5px;font-size:10px}
+.ph-status .st.mono{font-size:10px}
+.ph-status .st.peran .ico{width:12px;height:12px}
+.ph-status .lims{padding:0 3px 0 8px;gap:3px}
+.ph-status .lims .lbl{font-size:8.5px}
+.ph-status .lim{height:16px;min-width:26px;padding:0 5px;font-size:9px}
+.ph-status .lim::before{width:4px;height:4px}
+.print-foot{display:none;flex:none;justify-content:space-between;gap:12px;font:10px/1.3 var(--mono);color:var(--ink3);border-top:1px solid var(--line);padding-top:5px}
+
+/* ===== Kartu ===== */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+.cards.fill{flex:1;min-height:0}
+.cards.exp{grid-template-rows:minmax(0,1fr) auto}
+.cards.exp .start-card{grid-column:3;grid-row:1/3}
+.setbar{grid-column:1/3;display:flex;padding-bottom:16px}
+.setbar .btn{min-height:52px;font-size:15px}
+.calc[hidden]{display:none}
+.cards.two{grid-template-columns:repeat(2,minmax(0,1fr));max-width:860px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);padding:15px 16px;min-height:0}
+.card-h{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:8px;border-bottom:1px dashed var(--line)}
+.card-h .n{font:600 12px var(--mono);color:var(--acc)}
+.card-h h3{font:600 18px/1.2 var(--serif);flex:1}
+.card-h .cap{letter-spacing:.1em}
+.card .foot-act{margin-top:auto;padding-top:14px;display:grid;gap:10px}
+
+/* ===== Dasar teori ===== */
+.intro{flex:1;min-height:0;display:grid;grid-template-columns:minmax(260px,400px) minmax(0,640px);justify-content:center;gap:22px}
+.intro .fig{min-height:0}
+.intro-r{display:flex;flex-direction:column;gap:16px;min-height:0}
+.intro-r .abs{padding-top:6px}
+.intro-r .theory{flex:1;display:flex;flex-direction:column;justify-content:center}
+.abs .eyebrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.abs .eyebrow .pill{display:inline-flex;align-items:center;gap:6px;font:600 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--acc);border:1px solid currentColor;border-radius:999px;padding:3px 10px 3px 8px}
+.abs .eyebrow .pill .ico{width:13px;height:13px}
+.abs h2{font:600 clamp(24px,2.6vw,32px)/1.15 var(--serif);letter-spacing:-.015em;margin:12px 0 10px;text-wrap:balance}
+.abs h2 em{color:var(--acc)}
+.abs p{color:var(--ink2);font-size:14.5px;line-height:1.6}
+.theory{padding:16px 20px}
+.theory .cap{display:block;margin-bottom:8px}
+.eqs{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+.eq{font:400 24px/1.2 var(--serif);display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0}
+.eq.full{grid-column:1/-1}
+.eq i{font-style:italic}
+.eq .no{margin-left:auto;font:12px var(--mono);color:var(--ink3)}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-size:.82em;line-height:1.15}
+.frac>span:first-child{border-bottom:1.3px solid currentColor;padding:0 4px 2px}
+.frac>span:last-child{padding:2px 4px 0}
+.rad{display:inline-flex;align-items:stretch}
+.rad>.sym{font-size:1.5em;line-height:1;margin-right:-1px;transform:translateY(-2px)}
+.rad>.in{border-top:1.3px solid currentColor;padding:2px 3px 0}
+.cta{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;padding:14px 18px;border-left:4px solid var(--acc)}
+.cta p{flex:1;min-width:200px;font-size:13.5px;color:var(--ink2);line-height:1.5}
+.cta p b{display:block;font:600 16px/1.3 var(--serif);color:var(--ink);margin-bottom:2px}
+.cta .btn{width:auto;padding:0 22px;min-height:48px}
+figure.fig{margin:0;display:flex;flex-direction:column;padding:14px}
+.plate{flex:1;min-height:220px;position:relative;border:1px solid var(--line2);border-radius:6px;overflow:hidden;background-color:var(--panel2);
+  background-image:linear-gradient(var(--grid2) 1px,transparent 1px),linear-gradient(90deg,var(--grid2) 1px,transparent 1px),
+    linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:60px 60px,60px 60px,12px 12px,12px 12px}
+.plate svg{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);display:block}
+figcaption{font:italic 13px/1.5 var(--serif);color:var(--ink2);margin-top:10px}
+figcaption b{font-style:normal;font-weight:700;color:var(--ink)}
+.f-ink{stroke:var(--ink)}.f-ink2{stroke:var(--ink2)}.f-ink3{stroke:var(--ink3)}.f-acc{stroke:var(--acc)}.f-blue{stroke:var(--blue)}
+.f-fill-acc{fill:var(--acc)}
+.f-txt{font:italic 14px var(--serif);fill:var(--ink)}
+.f-txt.s{font-size:12.5px;fill:var(--ink2)}
+.f-txt.acc{fill:var(--acc)}.f-txt.blue{fill:var(--blue)}
+
+/* ===== Steps ===== */
+.steps{flex:none;list-style:none;display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:var(--r);background:var(--paper);overflow:hidden;margin-bottom:14px}
+.steps li{display:flex;gap:12px;align-items:center;padding:10px 14px;position:relative;cursor:pointer;transition:background .15s}
+.steps li+li{border-left:1px solid var(--line)}
+.steps li:hover{background:var(--panel2)}
+.steps .k{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line2);display:grid;place-items:center;font:700 12px var(--mono);color:var(--ink3);flex:none;background:var(--paper)}
+.steps b{display:block;font-size:14px;font-weight:650}
+.steps small{display:block;font-size:12px;color:var(--ink3);line-height:1.4;margin-top:1px}
+.steps li.cur{background:color-mix(in srgb,var(--acc) 7%,var(--paper))}
+.steps li.cur::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--acc)}
+.steps li.cur .k{border-color:var(--acc);color:var(--acc)}.steps li.done .k{background:var(--green);border-color:var(--green);color:#fff;font-size:0}
+.steps li.done .k::before{content:"✓";font-size:13px}
+
+/* ===== Profil ===== */
+.profil{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.6fr);gap:16px;align-content:start}
+.profil .about-card{grid-column:1/-1}
+#pg-profil{height:auto;min-height:100%}
+.profil,.profil .card{min-height:auto}
+.id-card{align-items:center;text-align:center;justify-content:center;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 7%,var(--paper)),var(--paper))}
+.avatar{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font:600 42px var(--serif);color:#fff;background:var(--acc);border:4px solid var(--paper);box-shadow:0 0 0 1.5px var(--acc);margin-bottom:14px}
+.id-card h3{font:600 24px/1.2 var(--serif)}
+.id-card .role{font-size:13.5px;color:var(--ink2);margin-top:6px}
+.kv.prof-kv dd{font:500 13.5px var(--sans);text-align:right}
+.kv.prof-kv dd.ph{font-weight:400;font-style:italic}
+.ph{color:var(--ink3);font-style:italic}
+.about-list{margin:12px 0 0 18px;display:grid;gap:5px;font-size:13.5px;color:var(--ink2)}
+.tesis{width:100%;margin-top:16px;padding:12px 16px 14px;text-align:left;border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:6px;background:var(--paper)}
+.tesis-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.tesis-h .cap{color:var(--acc)}
+.tesis-tahun{font:700 13px/1 var(--mono);color:#fff;background:var(--acc);border-radius:999px;padding:5px 12px;letter-spacing:.06em}
+.tesis-judul{font:600 16px/1.5 var(--serif);color:var(--ink);text-wrap:pretty}
+
+/* ===== Kontrol ===== */
+label.cap{display:block;margin-bottom:8px}
+.field{display:flex;align-items:stretch;border:1.5px solid var(--line2);border-radius:6px;overflow:hidden;background:var(--panel2);transition:border-color .15s,box-shadow .15s}
+.field:focus-within{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.field.err{border-color:var(--red)}
+.field input{flex:1;min-width:0;background:none;border:0;outline:0;padding:10px 6px 10px 14px;font:700 22px var(--mono)}
+.field .u{align-self:center;color:var(--ink3);font:italic 14px var(--serif);padding-right:10px}
+.step{width:46px;border:0;background:transparent;font-size:22px;font-weight:500;color:var(--ink2)}
+.step:first-child{border-right:1px solid var(--line2)}
+.step:last-child{border-left:1px solid var(--line2)}
+.step:hover{background:var(--paper);color:var(--acc)}
+input[type=number]::-webkit-inner-spin-button{display:none}
+input[type=number]{appearance:textfield;-moz-appearance:textfield}
+.range{display:flex;justify-content:space-between;font:11.5px var(--mono);color:var(--ink3);margin-top:6px}
+.calc{margin-top:12px;padding:9px 12px;border-radius:6px;background:var(--panel2);border:1px dashed var(--line2);font:13px/1.6 var(--mono);color:var(--ink2)}
+.calc.warn{border-color:var(--red);color:var(--red)}
+.row{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 14px;border-radius:6px;border:1.5px solid var(--ink);
+  font-weight:650;font-size:14px;position:relative;transition:transform .08s,box-shadow .12s,background .15s;text-align:center;background:transparent;line-height:1.2;width:100%}
+.btn:hover{box-shadow:0 6px 16px -8px color-mix(in srgb,var(--ink) 60%,transparent);transform:translateY(-1px)}
+.btn:active{box-shadow:none;transform:translateY(1px)}
+.btn svg{flex:none}
+.b-ink{background:var(--ink);color:var(--paper)}
+.b-ghost{background:var(--paper)}
+.b-red{background:var(--paper);color:var(--red);border-color:var(--red)}
+.b-red:hover{background:var(--red);color:#fff}
+.btn.prog{pointer-events:none;overflow:hidden;background:var(--panel2);color:var(--ink);border-color:var(--ink);min-width:220px}
+.btn.prog .bar{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink);transition:width .3s ease-out}
+.btn.prog .lbl{position:relative;color:#fff;mix-blend-mode:difference;font:600 14px var(--mono)}
+.b-go{min-height:52px;font:600 17px var(--serif);letter-spacing:.01em;color:#fff;background:var(--acc);border-color:var(--acc)}
+.b-go:hover{background:var(--acc-d);border-color:var(--acc-d)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+.b-go:disabled:hover{background:var(--acc);border-color:var(--acc)}
+.btn.sm{min-height:34px;padding:5px 12px;font-size:13px;border-width:1px;width:auto}
+.btn.loading{color:transparent!important;pointer-events:none}
+.btn.loading::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;border:2.5px solid var(--ink3);border-top-color:var(--acc);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hint{font-size:12.5px;color:var(--ink3);margin-top:10px;line-height:1.45}
+.hint::before{content:"※ ";color:var(--acc)}
+.kv{display:grid;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.kv div{display:flex;justify-content:space-between;gap:10px;padding:6px 12px;font-size:13.5px}
+.kv div+div{border-top:1px dashed var(--line)}
+.kv dt{color:var(--ink2)}
+.kv dt i{font-family:var(--serif);font-size:15px}
+.kv dd{font:600 14px var(--mono)}
+.cards.kal{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:1040px;width:100%;margin:auto}
+.kal-desc{font-size:14px;color:var(--ink2);line-height:1.6}
+.kal-desc b{color:var(--ink)}
+.kal-desc .term{font-family:var(--serif);font-size:15.5px;color:var(--acc)}
+.kal-list{list-style:none;display:grid;gap:10px}
+.kal-list li{display:flex;gap:12px;align-items:flex-start}
+.kal-list .ax{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--acc);color:var(--acc);display:grid;place-items:center;font:700 13px var(--mono);flex:none}
+.kal-list b{display:block;font-size:14px}
+.kal-list small{display:block;font-size:12.5px;color:var(--ink2);line-height:1.45}
+.kal-note{font-size:12px;color:var(--ink3);text-align:center}
+
+/* ===== Data & Osiloskop ===== */
+.dual{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.canvas-box{flex:1;min-height:180px;position:relative;background:var(--panel2);border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.canvas-box canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.canvas-box .cetak-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:none}
+.canvas-box .empty{position:absolute;inset:0;display:grid;place-items:center;color:var(--ink3);font:italic 14px var(--serif);pointer-events:none;text-align:center;padding:16px}
+.osc-info{flex:none;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+.osc-info>div{border:1px solid var(--line);border-radius:6px;background:var(--panel2);padding:7px 10px;text-align:center}
+.osc-info b{display:block;font:700 16px var(--mono);margin-top:2px}
+.log-act{flex:none;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+.log-act .btn{min-height:34px;padding:5px 12px;font-size:13px}
+.osc-info .cap{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.08em;color:var(--ink2)}
+.osc-info .cap i{text-transform:none;font:italic 600 13px var(--serif);letter-spacing:0;color:var(--ink2)}
+.osc-info .bdl-box{display:flex;flex-direction:column;align-items:center}
+.osc-info .bdl-box .cap{max-width:100%}
+.osc-info .bdl{width:56px;max-width:100%;height:22px;margin:4px 0 0;border-radius:4px;background:var(--red);transition:background .1s}
+.osc-info .cap .u{text-transform:none;letter-spacing:0;font:italic 12px var(--serif)}
+.osc-info .bdl.on{background:var(--green)}
+.osc-info small{display:block;font:11.5px var(--mono);color:var(--ink3);margin-top:1px}
+.osc-info .col-g b{color:var(--acc)}
+.rec{display:inline-flex;align-items:center;gap:6px;font:700 11px var(--mono);letter-spacing:.1em;color:var(--ink3);vertical-align:middle}
+.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.rec.on{color:var(--red)}
+.rec.on::before{animation:blink .9s infinite}
+.tbl{flex:1 1 0;height:0;min-height:140px;overflow-y:scroll;overflow-x:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border:1px solid var(--line2);border-radius:6px;background:var(--paper)}
+.tbl::-webkit-scrollbar{width:10px;height:10px}
+.tbl::-webkit-scrollbar-track{background:var(--panel2)}
+.tbl::-webkit-scrollbar-thumb{background:var(--line2);border-radius:5px}
+.tbl::-webkit-scrollbar-thumb:hover{background:var(--ink3)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px 12px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{position:sticky;top:0;background:var(--panel2);color:var(--ink);font:600 13px var(--serif);border-bottom:1.5px solid var(--ink);z-index:1}
+thead th i{font-size:14px}
+thead th small{font:italic 12px var(--serif);color:var(--ink3);font-weight:400}
+tbody tr{border-top:1px solid var(--line)}
+tbody tr:hover td{background:var(--panel2)}
+tbody tr.new td{animation:hl 1.4s ease-out}
+@keyframes hl{from{background:color-mix(in srgb,var(--acc) 18%,transparent)}}
+td.num{font-weight:500}
+td.g{color:var(--acc);font-weight:700}
+.empty-row td{text-align:center!important;color:var(--ink3);padding:30px;font:italic 14px var(--serif)}
+.hide-g .col-g{display:none}
+.chk{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 10px;border:1px solid var(--ink);border-radius:6px;background:var(--paper);font-size:13px;font-weight:650;cursor:pointer;user-select:none}
+.chk input{position:absolute;opacity:0;pointer-events:none}
+.chk .box{width:16px;height:16px;border:1.5px solid var(--ink2);border-radius:4px;display:grid;place-items:center;background:var(--paper);transition:background .15s,border-color .15s}
+.chk input:checked + .box{background:var(--acc);border-color:var(--acc)}
+.chk input:checked + .box::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.chk:has(input:focus-visible){outline:2.5px solid var(--acc);outline-offset:2px}
+.chk i{font-size:15px}
+
+/* ===== Toast / dialog ===== */
+.toasts{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);display:grid;gap:8px;z-index:70;width:min(420px,calc(100% - 32px))}
+.toast{padding:12px 16px;border-radius:6px;background:var(--ink);color:var(--paper);font-size:14px;font-weight:500;border-left:5px solid var(--green);
+  box-shadow:0 12px 30px -10px rgba(0,0,0,.45);animation:tin .2s ease-out}
+.toast.err{border-left-color:var(--red)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+dialog{margin:auto;border:1px solid var(--line2);border-radius:var(--r);background:var(--paper);color:var(--ink);padding:24px;width:min(440px,calc(100% - 32px));box-shadow:0 24px 60px -20px rgba(0,0,0,.5)}
+dialog::backdrop{background:rgba(10,12,16,.5);backdrop-filter:blur(3px)}
+dialog h3{font:600 22px var(--serif);margin:8px 0 6px}
+dialog p{color:var(--ink2);font-size:14px;margin-bottom:12px}
+dialog ul{margin:0 0 20px 18px;color:var(--ink2);font-size:13.5px}
+#dlgCetak ul{margin-bottom:16px}
+#dlgCetak .batal{margin-top:10px}
+
+/* ===== Layar pendek ===== */
+@media screen and (max-height:720px) and (min-width:901px){
+  main{padding-top:12px}
+  .page>.panel{padding:12px 16px}
+  .sec-h{margin-bottom:10px;padding-bottom:8px}
+  .sec-h p{display:none}
+  .steps{margin-bottom:10px}
+  .steps li{padding:7px 12px}
+  .steps small{display:none}
+  .card{padding:12px 14px}
+  .setbar{padding-bottom:13px}
+  .card-h{margin-bottom:10px}
+  #pg-percobaan .hint{display:none}
+  .field input{padding:8px 6px 8px 12px;font-size:20px}
+  .b-go{min-height:46px}
+  .btn{min-height:42px}
+}
+@media screen and (max-height:600px) and (min-width:901px){
+  .kv div{padding:4px 12px}
+  .range{display:none}
+  .calc{margin-top:8px;padding:6px 10px}
+}
+
+/* ===== Responsive ===== */
+@media screen and (max-width:1440px){ .brand .sub{display:none} }
+@media screen and (max-width:900px){
+  .page{height:auto;min-height:100%}
+  .cards,.cards.two{grid-template-columns:1fr}
+  .cards.exp{grid-template-rows:none}
+  .cards.exp .start-card,.setbar{grid-column:auto;grid-row:auto}
+  .setbar{padding-bottom:0}
+  .intro,.dual{grid-template-columns:1fr}
+  .plate{min-height:300px}
+  .profil{grid-template-columns:1fr}
+  .canvas-box{min-height:240px}
+  .tbl{flex:none;height:360px;min-height:240px}
+}
+@media screen and (max-width:720px){
+  main{padding:14px 12px 20px}
+  .hwrap{padding:8px 12px}
+  .menu-btn{display:inline-flex}
+  .status{width:100%;order:3}
+  .st{height:28px;padding:0 10px}
+  .lims{padding:0 3px 0 10px}
+  .lim{height:20px;min-width:34px;padding:0 6px}
+  .sc{display:none;top:var(--hb,64px);bottom:auto;left:12px;right:12px;transform:none;flex-direction:column;align-items:stretch;
+    border-radius:12px;max-width:none;padding:6px;margin-top:8px;background:var(--paper)}
+  .sc.open{display:flex;animation:tin .18s ease-out}
+  .sc button{justify-content:flex-start;padding:13px 14px;border-radius:8px;font-size:15px}
+  .sc button .ico{width:18px;height:18px}
+  .sc .sep{width:auto;height:1px;margin:4px 8px}
+  .toasts{bottom:20px}
+  .osc-info{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:1fr}
+  .steps li+li{border-left:0;border-top:1px solid var(--line)}
+  .eqs{grid-template-columns:1fr}
+  .brand h1{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* =====================================================================
+   CETAK: A4 landscape, setiap tab tepat satu halaman
+   ===================================================================== */
+@page{size:A4 landscape;margin:8mm}
+@media print{
+  :root{--shadow:none}
+  html,body{height:auto!important;overflow:visible!important;background:#fff!important}
+  body{display:block;font-size:14px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  *{animation:none!important;transition:none!important}
+  header,.sc,.menu-btn,.scrim,.toasts,dialog{display:none!important}
+  main{overflow:visible;max-width:none;width:auto;margin:0;padding:0}
+
+  .page,#pg-profil{display:flex!important;flex-direction:column;gap:3mm;height:193mm!important;min-height:0!important;
+    overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;page-break-inside:avoid}
+  section.page:last-of-type{break-after:auto;page-break-after:auto}
+  html.cetak-satu .page:not(.cetak-ini){display:none!important}
+  html.cetak-satu .page.cetak-ini{break-after:auto;page-break-after:auto}
+
+  .print-head{display:flex}
+  .panel,.card{box-shadow:none}
+  .page>.panel{padding:12px 16px}
+  .sec-h{margin-bottom:10px;padding-bottom:8px}
+  .sec-h p{font-size:12px}
+  .card{padding:12px 14px}
+  .card-h{margin-bottom:10px}
+  .btn:hover{transform:none;box-shadow:none}
+
+  /* Teori */
+  .intro{gap:18px}
+  .plate{min-height:0}
+
+  /* Percobaan */
+  .steps{margin-bottom:10px}
+  .steps li{padding:7px 12px}
+  .setbar{padding-bottom:13px}
+
+  /* Data: grafik dicetak sebagai gambar agar tidak terdistorsi */
+  .canvas-box{min-height:0}
+  .canvas-box canvas{display:none}
+  .canvas-box .cetak-img{display:block}
+  .tbl{overflow:hidden!important;min-height:0}
+  th,td{padding:2px 10px;font-size:11px}
+  .log-act{display:none}
+  thead th{font-size:12px;padding-top:5px;padding-bottom:5px}
+  figcaption{font-size:12px;margin-top:8px}
+
+  /* Profil */
+  .profil{gap:12px}
+  .avatar{width:72px;height:72px;font-size:32px;margin-bottom:8px}
+  .tesis{margin-top:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- Ikon -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-teori" viewBox="0 0 24 24"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></symbol>
+  <symbol id="i-bandul" viewBox="0 0 24 24"><path d="M4 3h16"/><path d="M12 3l4 12"/><circle cx="16.6" cy="17.4" r="2.6"/><path d="M12 3v15" stroke-dasharray="1.5 2.5"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h3l3-7 4 14 3-7h7"/></symbol>
+  <symbol id="i-tabel" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="1.5"/><path d="M3 9.5h18M9 9.5v10"/></symbol>
+  <symbol id="i-kal" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-test" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"/><path d="M5 9.5V21h14V9.5"/></symbol>
+  <symbol id="i-kendali" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="5.5"/><path d="M8 10.5v4M6 12.5h4"/><circle cx="15.5" cy="11.5" r=".9"/><circle cx="17.5" cy="13.8" r=".9"/></symbol>
+  <symbol id="i-lihat" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-cetak" viewBox="0 0 24 24"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="1.5"/><path d="M6 14h12v7H6z"/></symbol>
+  <symbol id="i-mark" viewBox="0 0 24 24"><path d="M5 3h14"/><path d="M12 3l4.2 12.5"/><path d="M12 3v13" stroke-dasharray="1.5 2" opacity=".5"/><circle cx="16.8" cy="17.5" r="3" fill="#C2410C" stroke="none"/></symbol>
+</svg>
+
+<header>
+  <div class="hwrap">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><use href="#i-mark"/></svg>
+      </div>
+      <div style="min-width:0">
+        <h1>Bandul<i>-</i>IOT</h1>
+        <div class="sub">Praktikum Bandul Matematis Otomatis · ESP32-S3</div>
+      </div>
+    </div>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="nav" aria-label="Buka menu">
+      <span id="menuLbl">Teori</span>
+      <svg class="ico" style="width:20px;height:20px"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="status" id="hdrStatus">
+      <span class="st peran k" id="stPeran" title="Perangkat ini mengendalikan alat"><svg class="ico"><use href="#i-kendali"/></svg><span id="peranTxt">Mode Kendali</span></span>
+      <span class="st ok" id="stConn"><span class="dot"></span><span>Terhubung</span></span>
+      <span class="st mono ok" id="stIp"><span class="dot"></span><span>192.168.4.1</span></span>
+      <span class="st tof ok" id="stTof" title="Sensor bandul (VL53L0X): OK"><span class="dot"></span><span>Sensor</span></span>
+      <span class="st lims" title="Status limit switch (merah = tidak tersentuh, hijau = tersentuh)"><span class="lbl">Status Limit</span><span class="lim" id="limX">X</span><span class="lim" id="limY1">Y1</span><span class="lim" id="limY2">Y2</span><span class="lim" id="limZ">Z</span></span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== 1 · DASAR TEORI ===== -->
+  <section class="page" id="pg-teori">
+    <div class="intro">
+      <figure class="panel fig">
+        <div class="plate">
+          <svg viewBox="70 14 260 340" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Diagram gaya pada bandul matematis">
+            <defs>
+              <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="f-ink2" stroke-width="1.2"/></pattern>
+              <marker id="aInk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ink)"/></marker>
+              <marker id="aAcc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--acc)"/></marker>
+              <marker id="aBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--blue)"/></marker>
+              <marker id="dim" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M5 0V10" style="stroke:var(--ink2)" stroke-width="1.5"/></marker>
+            </defs>
+            <rect x="96" y="22" width="128" height="12" fill="url(#hatch)"/>
+            <line x1="96" y1="34" x2="224" y2="34" class="f-ink" stroke-width="2"/>
+            <line x1="160" y1="40" x2="160" y2="345" class="f-ink3" stroke-width="1" stroke-dasharray="4 4"/>
+            <path d="M92 249.2 A220 220 0 0 0 228 249.2" fill="none" class="f-ink3" stroke-width="1.2" stroke-dasharray="2 4"/>
+            <circle cx="160" cy="260" r="13" fill="none" class="f-ink3" stroke-width="1.2" stroke-dasharray="3 3"/>
+            <text x="140" y="290" class="f-txt s" text-anchor="end">setimbang</text>
+            <path d="M160 92 A52 52 0 0 0 176.1 89.5" fill="none" class="f-acc" stroke-width="1.5"/>
+            <text x="172" y="112" class="f-txt acc" text-anchor="middle">θ</text>
+            <line x1="160" y1="40" x2="228" y2="249.2" class="f-ink" stroke-width="1.6"/>
+            <text x="208" y="138" class="f-txt">L</text>
+            <line x1="223.7" y1="235.9" x2="208" y2="187.5" class="f-blue" stroke-width="2" marker-end="url(#aBlue)"/>
+            <text x="198" y="200" class="f-txt blue" text-anchor="end">T</text>
+            <circle cx="228" cy="249.2" r="13" class="f-fill-acc f-ink" stroke-width="1.5"/>
+            <circle cx="224" cy="245" r="3.5" fill="#fff" opacity=".45"/>
+            <text x="246" y="244" class="f-txt">m</text>
+            <line x1="228" y1="262.5" x2="228" y2="322" class="f-ink" stroke-width="2" marker-end="url(#aInk)"/>
+            <text x="236" y="318" class="f-txt">mg</text>
+            <line x1="232" y1="261.6" x2="248" y2="311" class="f-ink2" stroke-width="1.2" stroke-dasharray="4 3"/>
+            <text x="254" y="300" class="f-txt s">mg cos θ</text>
+            <line x1="215.5" y1="253.3" x2="183" y2="263.8" class="f-acc" stroke-width="2.2" marker-end="url(#aAcc)"/>
+            <text x="198" y="280" class="f-txt acc" text-anchor="middle" style="font-size:13px">mg sin θ</text>
+            <line x1="228" y1="325" x2="228" y2="345" class="f-ink3" stroke-width="1" stroke-dasharray="2 3"/>
+            <line x1="160" y1="338" x2="228" y2="338" class="f-ink2" stroke-width="1" marker-start="url(#dim)" marker-end="url(#dim)"/>
+            <text x="194" y="332" class="f-txt s" text-anchor="middle">x = L sin θ</text>
+          </svg>
+        </div>
+        <figcaption><b>Gbr. 1.</b> Diagram gaya bandul matematis: <i>mg</i> sin θ menjadi gaya pemulih, <i>mg</i> cos θ diimbangi tegangan tali <i>T</i>.</figcaption>
+      </figure>
+
+      <div class="intro-r">
+        <div class="abs">
+          <div class="eyebrow"><span class="pill"><svg class="ico"><use href="#i-teori"/></svg>01 · Dasar Teori</span><span class="cap">Gerak Harmonik Sederhana</span></div>
+          <h2>Penentuan percepatan gravitasi <em>g</em> dengan bandul matematis otomatis</h2>
+          <p>Bandul matematis terdiri atas beban bermassa <i class="serif">m</i> pada tali ringan sepanjang <i class="serif">L</i>. Saat disimpangkan sebesar θ lalu dilepas, komponen <i class="serif">mg</i> sin θ bekerja sebagai gaya pemulih menuju titik setimbang. Untuk sudut kecil (sin θ ≈ θ), gerak bandul menjadi gerak harmonik sederhana dengan periode yang hanya bergantung pada <i class="serif">L</i> dan <i class="serif">g</i>.</p>
+        </div>
+        <div class="panel theory">
+          <span class="cap">Persamaan · sudut kecil (θ ≲ 10°)</span>
+          <div class="eqs">
+            <div class="eq full"><i>F</i> = −<i>mg</i> sin θ ≈ −<i>mg</i> <span class="frac"><span><i>x</i></span><span><i>L</i></span></span><span class="no">(1)</span></div>
+            <div class="eq"><i>T</i> = 2π <span class="rad"><span class="sym">√</span><span class="in"><span class="frac"><span><i>L</i></span><span><i>g</i></span></span></span></span><span class="no">(2)</span></div>
+            <div class="eq"><i>g</i> = <span class="frac"><span>4π² <i>L</i></span><span><i>T</i>²</span></span><span class="no">(3)</span></div>
+          </div>
+        </div>
+        <div class="panel cta">
+          <p><b>Langkah berikutnya</b>Sebelum percobaan, kembalikan alat ke titik nol dan pastikan magnet, motor, serta limit switch bekerja normal.</p>
+          <button class="btn b-ink" data-go-p="test"><svg class="ico" style="width:18px;height:18px"><use href="#i-test"/></svg>Kalibrasi Titik Nol →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== KALIBRASI TITIK NOL ===== -->
+  <section class="page" id="pg-test">
+    <div class="panel">
+      <div class="sec-h">
+        <span class="badge-ic"><svg class="ico"><use href="#i-test"/></svg></span>
+        <div class="t"><h2>Kalibrasi Titik Nol</h2><p>Pastikan semua sumbu bergerak normal sebelum percobaan dimulai.</p></div>
+        <button class="btn b-ghost sm" data-go-p="percobaan">Lanjut ke Percobaan →</button>
+      </div>
+      <div class="cards kal">
+        <div class="card">
+          <div class="card-h"><span class="n">T1</span><h3>Apa yang diuji?</h3><span class="cap">Parameter</span></div>
+          <p class="kal-desc">Kalibrasi mengembalikan alat ke titik 0, sama seperti tombol Reset Percobaan, sekaligus memeriksa magnet, motor, dan limit switch bekerja dengan benar.</p>
+          <dl class="kv" style="margin-top:12px">
+            <div><dt>Posisi X</dt><dd>0 cm</dd></div>
+            <div><dt>Panjang tali <i>L</i></dt><dd>9 cm</dd></div>
+          </dl>
+          <p class="hint">Perekaman yang sedang berjalan akan dihentikan.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="n">T2</span><h3>Urutan kalibrasi</h3><span class="cap">Otomatis</span></div>
+          <ul class="kal-list">
+            <li><span class="ax">1</span><div><b>Magnet OFF</b><small>Magnet dimatikan.</small></div></li>
+            <li><span class="ax">2</span><div><b>Homing X</b><small>Sumbu X kembali ke 0 cm.</small></div></li>
+            <li><span class="ax">3</span><div><b>Atur panjang tali</b><small>Gentri Y–Z mengatur panjang tali ke 9 cm.</small></div></li>
+          </ul>
+          <div class="foot-act">
+            <button class="btn b-ink" id="btnTest" data-act="resetPercobaan"><svg class="ico"><use href="#i-test"/></svg>Kalibrasi Titik Nol</button>
+            <span class="kal-note">Pantau indikator <b>Status Limit</b> di atas selama kalibrasi berjalan.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 2 · PERCOBAAN ===== -->
+  <section class="page" id="pg-percobaan">
+    <div class="panel">
+      <div class="sec-h">
+        <span class="badge-ic"><svg class="ico"><use href="#i-bandul"/></svg><b>02</b></span>
+        <div class="t"><h2>Prosedur Percobaan</h2><p>Ikuti tiga langkah berikut untuk setiap panjang tali.</p></div>
+        <button class="btn b-red sm" id="btnReset" data-act="resetPercobaan" title="Kembalikan alat ke titik 0 kapan saja"><svg class="ico"><use href="#i-home"/></svg>Reset Percobaan</button>
+      </div>
+      <ol class="steps" id="steps" aria-label="Prosedur percobaan">
+        <li data-go="inPanjang"><span class="k">1</span><div><b>Isi L &amp; θ</b><small>Panjang tali 10–70 cm, sudut 1–15°</small></div></li>
+        <li data-go="btnSet"><span class="k">2</span><div><b>Set posisi</b><small>Alat mengatur tali lalu menyimpangkan bandul</small></div></li>
+        <li data-go="btnStart"><span class="k">3</span><div><b>Mulai</b><small>Bandul dilepas, periode terekam otomatis</small></div></li>
+      </ol>
+      <div class="cards fill exp">
+
+        <div class="card">
+          <div class="card-h"><span class="n">2.1</span><h3>Panjang Tali</h3><span class="cap">Sumbu Z · Y</span></div>
+          <label class="cap" for="inPanjang">Target panjang tali <i class="serif" style="text-transform:none">L</i></label>
+          <div class="field" id="fPanjang">
+            <button class="step" data-step="inPanjang" data-d="-1" aria-label="Kurangi">−</button>
+            <input id="inPanjang" type="number" inputmode="decimal" value="50" min="10" max="70" step="0.1">
+            <span class="u">cm</span>
+            <button class="step" data-step="inPanjang" data-d="1" aria-label="Tambah">+</button>
+          </div>
+          <div class="range"><span>min 10</span><span>maks 70</span></div>
+          <p class="hint">Variasikan <i class="serif">L</i> antara 10–70 cm untuk membandingkan periode pada tiap panjang tali.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="n">2.2</span><h3>Atur Sudut</h3><span class="cap">Sumbu X</span></div>
+          <label class="cap" for="inSudut">Sudut simpangan θ</label>
+          <div class="field" id="fSudut">
+            <button class="step" data-step="inSudut" data-d="-1" aria-label="Kurangi">−</button>
+            <input id="inSudut" type="number" inputmode="decimal" value="10" min="1" max="15" step="0.5">
+            <span class="u">derajat</span>
+            <button class="step" data-step="inSudut" data-d="1" aria-label="Tambah">+</button>
+          </div>
+          <div class="range"><span>min 1°</span><span>maks 15°</span></div>
+          <div class="calc warn" id="calcX" hidden></div>
+        </div>
+
+        <div class="setbar">
+          <button class="btn b-ink" id="btnSet" data-act="setPosisi">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>Set Posisi</button>
+        </div>
+
+        <div class="card start-card">
+          <div class="card-h"><span class="n">2.3</span><h3>Mulai Pengukuran</h3><span class="cap">Start</span></div>
+          <dl class="kv">
+            <div><dt>Panjang tali <i>L</i></dt><dd id="kvL">—</dd></div>
+            <div><dt>Sudut <i>θ</i></dt><dd id="kvTh">—</dd></div>
+            <div><dt>Perekaman</dt><dd id="kvRec">STOP</dd></div>
+          </dl>
+          <p class="hint">Tekan Mulai setelah Set Posisi selesai. Tampilan pindah otomatis ke halaman Data.</p>
+          <div class="foot-act">
+            <button class="btn b-go" id="btnStart" data-act="start">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Mulai</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 3 · DATA ===== -->
+  <section class="page" id="pg-dataosc">
+    <div class="panel">
+      <div class="sec-h">
+        <span class="badge-ic"><svg class="ico"><use href="#i-tabel"/></svg><b>03</b></span>
+        <div class="t"><h2>Data</h2><p>Sinyal sensor bandul dan log hasil pengukuran. Perekaman otomatis dimulai saat menekan Mulai di halaman Percobaan.</p></div>
+      </div>
+      <div class="dual">
+        <div class="card">
+          <div class="card-h">
+            <svg class="ico" style="color:var(--acc)"><use href="#i-wave"/></svg><h3>Osiloskop <span class="rec" id="recBadge">STOP</span></h3>
+          </div>
+          <div class="canvas-box">
+            <canvas id="chart"></canvas>
+            <img class="cetak-img" id="chartImg" alt="Grafik sinyal sensor ToF bandul terhadap waktu">
+            <div class="empty" id="chartEmpty"></div>
+          </div>
+          <div class="osc-info hide-g" id="oscInfo">
+            <div class="bdl-box"><span class="cap" title="Status bandul di depan sensor ToF">Status Bandul</span><b class="bdl" id="oBandul" role="img" aria-label="Bandul tidak terdeteksi" title="Bandul · merah = tidak terdeteksi, hijau = lewat"></b></div>
+            <div><span class="cap" title="Panjang tali yang telah di-set">Jarak <span class="u">(cm)</span></span><b id="oJarak">—</b><small>panjang tali</small></div>
+            <div><span class="cap" title="Jumlah ayunan penuh yang terukur pada percobaan ini"><i>N</i></span><b id="oN">0</b><small>ayunan</small></div>
+            <div class="col-g"><span class="cap" title="Nilai gravitasi"><i>g</i> <span class="u">(m/s²)</span></span><b id="oG">—</b></div>
+          </div>
+          <figcaption><b>Gbr. 2.</b> Sinyal sensor ToF bandul terhadap waktu. Sumbu mendatar: waktu sejak perekaman (s). Sumbu tegak: <b>1</b> saat bandul berada dalam jarak baca 13 cm, <b>0</b> saat bandul lebih jauh. Bandul lewat dua kali dalam satu ayunan penuh, sehingga periode <i>T</i> = 2 × jarak antar pulsa.</figcaption>
+        </div>
+
+        <div class="card">
+          <div class="card-h">
+            <svg class="ico" style="color:var(--acc)"><use href="#i-tabel"/></svg><h3>Log Pengukuran</h3>
+            <div class="toolbar">
+              <label class="chk"><input type="checkbox" id="chkG"><span class="box"></span>Tampilkan <i class="serif">g</i></label>
+            </div>
+          </div>
+          <div class="tbl hide-g" id="tbl">
+            <table>
+              <thead><tr><th>No</th><th>Waktu <small>(s)</small></th><th><i>L</i> <small>(cm)</small></th><th><i>T</i> <small>(s)</small></th><th class="col-g"><i>g</i> <small>(m/s²)</small></th></tr></thead>
+              <tbody id="tbody"></tbody>
+            </table>
+          </div>
+          <div class="log-act">
+            <button class="btn b-ink" id="btnXlsx">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>XLSX</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== KALIBRASI TOTAL ===== -->
+  <section class="page" id="pg-kalibrasi">
+    <div class="panel">
+      <div class="sec-h">
+        <span class="badge-ic" style="border-color:var(--blue);color:var(--blue)"><svg class="ico"><use href="#i-kal"/></svg></span>
+        <div class="t"><h2>Kalibrasi Total</h2><p>Kembalikan sumbu ke titik nol sebelum percobaan dimulai.</p></div>
+        <button class="btn b-ghost sm" data-go-p="percobaan">Kembali ke Percobaan</button>
+      </div>
+      <div class="cards kal">
+        <div class="card">
+          <div class="card-h"><span class="n">K1</span><h3>Apa itu kalibrasi?</h3><span class="cap">Definisi</span></div>
+          <p class="kal-desc"><b class="term">Kalibrasi</b> adalah proses menyamakan acuan alat ukur atau penggerak dengan nilai sebenarnya, sehingga posisi yang ditunjukkan sistem sesuai dengan posisi fisiknya.</p>
+          <p class="kal-desc" style="margin-top:10px">Pada alat ini kalibrasi dilakukan dengan <b class="term">homing</b>: setiap sumbu motor digerakkan perlahan sampai menyentuh <i>limit switch</i>, lalu titik itu ditetapkan sebagai <b class="mono">posisi nol (0 cm)</b>. Semua perintah berikutnya, seperti panjang tali dan simpangan, dihitung dari titik nol ini.</p>
+          <p class="hint">Lakukan kalibrasi setiap kali alat baru dinyalakan, setelah macet, atau bila posisi terasa bergeser.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="n">K2</span><h3>Kalibrasi Total</h3><span class="cap">Sumbu</span></div>
+          <ul class="kal-list">
+            <li><span class="ax">X</span><div><b>Kalibrasi posisi bandul</b><small>Menggeser bandul ke samping untuk memberi sudut θ. Titik nol = bandul tepat di posisi setimbang (tegak lurus).</small></div></li>
+            <li><span class="ax">Y</span><div><b>Kalibrasi posisi sensor</b><small>Bagian gentri pengatur panjang tali. Acuan dari limit switch Y1 dan Y2.</small></div></li>
+            <li><span class="ax">Z</span><div><b>Kalibrasi panjang tali</b><small>Bagian gentri pengatur panjang tali. Titik nolnya menjadi acuan panjang tali L.</small></div></li>
+          </ul>
+          <div class="foot-act">
+            <button class="btn b-ink" id="btnHoming" data-act="homingAll"><svg class="ico"><use href="#i-home"/></svg>Homing Semua Sumbu</button>
+            <span class="kal-note">Berurutan: X, lalu Y &amp; Z. Pantau indikator <b>Status Limit</b> di atas.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROFIL PEMBUAT ===== -->
+  <section class="page" id="pg-profil">
+    <div class="panel">
+      <div class="sec-h">
+        <span class="badge-ic"><svg class="ico"><use href="#i-user"/></svg></span>
+        <div class="t"><h2>Profil Pembuat</h2><p>Informasi pengembang alat dan panel kendali Bandul-IOT.</p></div>
+      </div>
+      <div class="profil">
+        <div class="card id-card">
+          <div class="avatar" aria-hidden="true">R</div>
+          <h3>Rustaman</h3>
+          <p class="role">S2 - Pendidikan Fisika | Universitas Ahmad Dahlan</p>
+          <div class="tesis">
+            <div class="tesis-h"><span class="cap">Judul Tesis</span><span class="tesis-tahun">2026</span></div>
+            <p class="tesis-judul">Pengembangan Sistem Ayunan Matematis Dengan Pengatur Panjang Tali Otomatis Dan Sensor Periode Ayunan Berbasis <i>Internet Of Things</i></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><span class="n">P1</span><h3>Data Pembuat</h3><span class="cap">Identitas</span></div>
+          <dl class="kv prof-kv">
+            <div><dt>Nama lengkap</dt><dd>Rustaman</dd></div>
+            <div><dt>NIM</dt><dd>2575041002</dd></div>
+            <div><dt>Dosen pembimbing I</dt><dd>Dr. Moh. Toifur, M.Si.</dd></div>
+            <div><dt>Dosen pembimbing II</dt><dd class="ph">[Nama Pembimbing II]</dd></div>
+            <div><dt>Kontak</dt><dd><a href="https://instagram.com/rustaman_" target="_blank" rel="noopener" style="color:var(--acc);text-decoration:none">https://instagram.com/rustaman_</a></dd></div>
+          </dl>
+        </div>
+
+        <div class="card about-card">
+          <div class="card-h"><span class="n">P2</span><h3>Tentang Karya</h3><span class="cap">Tesis</span></div>
+          <p class="kal-desc"><b class="term">Bandul-IOT</b> adalah alat praktikum bandul matematis otomatis berbasis mikrokontroler ESP32-S3 untuk menentukan percepatan gravitasi <i>g</i>.</p>
+          <ul class="about-list">
+            <li>Panjang tali diatur otomatis oleh gentri sumbu Y–Z.</li>
+            <li>Simpangan sudut diberikan oleh sumbu X.</li>
+            <li>Periode diukur sensor ToF, lalu <i>g</i> dihitung dari <i>g</i> = 4π²<i>L</i>/<i>T</i>².</li>
+            <li>Dikendalikan lewat panel web ini tanpa aplikasi tambahan.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="sc" id="nav" aria-label="Pintasan">
+  <button data-p="teori" title="Dasar Teori (1)"><svg class="ico"><use href="#i-teori"/></svg>Teori</button>
+  <button data-p="test" title="Kalibrasi Titik Nol (2)"><svg class="ico"><use href="#i-test"/></svg>Kalibrasi Titik Nol</button>
+  <button data-p="percobaan" title="Percobaan (3)"><svg class="ico"><use href="#i-bandul"/></svg>Percobaan</button>
+  <button data-p="dataosc" title="Data (4)"><svg class="ico"><use href="#i-tabel"/></svg>Data</button>
+  <span class="sep"></span>
+  <button data-p="kalibrasi" class="kal" title="Kalibrasi Total (5)"><svg class="ico"><use href="#i-kal"/></svg>Kalibrasi Total</button>
+  <button data-p="profil" title="Profil pembuat (6)"><svg class="ico"><use href="#i-user"/></svg>Profil</button>
+  <span class="sep"></span>
+  <button class="cetak" id="btnCetak" title="Cetak (Ctrl+P)"><svg class="ico"><use href="#i-cetak"/></svg>Cetak</button>
+</nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<dialog id="dlgStart">
+  <span class="cap" style="color:var(--acc)">⚠ Konfirmasi</span>
+  <h3>Lepaskan bandul?</h3>
+  <p>Bandul akan dilepas dan mulai berayun. Sebelum melanjutkan, pastikan:</p>
+  <ul>
+    <li>Area di sekitar bandul kosong.</li>
+    <li>Simpangan kecil (θ ≲ 10°) agar persamaan (2) berlaku.</li>
+    <li>Perekaman akan dimulai otomatis.</li>
+  </ul>
+  <div class="row">
+    <button class="btn b-ghost" id="dlgCancel">Batal</button>
+    <button class="btn b-go" id="dlgOk" style="min-height:46px;font-size:15px">Ya, Mulai</button>
+  </div>
+</dialog>
+
+<dialog id="dlgCetak">
+  <span class="cap" style="color:var(--acc)">Cetak</span>
+  <h3>Cetak panel kendali</h3>
+  <p>Setiap tab dicetak tepat pada satu halaman A4 landscape. Di jendela cetak, pastikan:</p>
+  <ul>
+    <li>Ukuran kertas <b>A4</b>, tata letak <b>Landscape</b>.</li>
+    <li>Margin <b>Default</b>, skala <b>100%</b> (Default).</li>
+    <li><b>Background graphics</b> dicentang agar warna ikut tercetak.</li>
+  </ul>
+  <div class="row">
+    <button class="btn b-ghost" id="cetakIni">Tab ini saja</button>
+    <button class="btn b-ink" id="cetakSemua">Semua tab (6 halaman)</button>
+  </div>
+  <button class="btn b-ghost sm batal" id="cetakBatal">Batal</button>
+</dialog>
+
+<script>
+/* ============================================================
+   Versi HTML panel kendali Bandul-IOT.
+   Alat (ESP32-S3, motor, magnet, limit switch, sensor ToF) disimulasikan
+   di halaman ini dengan asumsi semua sensor dan fitur bekerja normal.
+   ============================================================ */
+const API = {
+  setPanjang: v => 'SET_ROPE_Z:' + v,
+  homingZY:   'HOME_ALL',
+  geserX:     v => 'GESER_X_DEG:' + v,
+  start:      'START_EKSPERIMEN',
+  homingX:    'HOME_X',
+  magnetOff:  'MAGNET_OFF',
+  rekamOff:   'REKAM_OFF'
+};
+const L_MIN = 10, L_MAX = 70;
+const CM = 10;
+const SUDUT_MIN = 1, SUDUT_MAX = 15;
+const MAX_LIMIT_X = 185;
+const PAGES = ['teori','test','percobaan','dataosc','kalibrasi','profil'];
+const JUDUL_TAB = {teori:'Dasar Teori', test:'Kalibrasi Titik Nol', percobaan:'Prosedur Percobaan', dataosc:'Data Pengukuran', kalibrasi:'Kalibrasi Total', profil:'Profil Pembuat'};
+
+const $ = id => document.getElementById(id);
+const S = { rec:false, rows:[], seq:1, pts:[], hideG:true, recRows:[],
+            d:{panjang:90, periode:0, limitX:0, limitY1:0, limitY2:0, limitZ:0},
+            lastSigChange:0, prevSig:0, sigHold:0, flags:{set:false, start:false},
+            magnet:false, posX:0, sudutSet:null, sudutRekam:null, tglPraktik:null };
+
+/* ---------- Kop & kaki halaman cetak tiap tab ---------- */
+PAGES.forEach((p, i) => {
+  const sec = $('pg-' + p);
+  sec.insertAdjacentHTML('afterbegin',
+    `<div class="print-head">
+       <div class="ph-brand"><div class="mark"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><use href="#i-mark"/></svg></div>
+         <div><b>Bandul<i>-</i>IOT</b><small>Praktikum Bandul Matematis Otomatis · ESP32-S3</small></div></div>
+       <div class="ph-tab"><span class="cap">Tab ${i + 1} dari ${PAGES.length}</span><b>${JUDUL_TAB[p]}</b></div>
+       <div class="ph-status status"></div>
+     </div>`);
+});
+
+/* ---------- Navigasi halaman ---------- */
+let dataTerbuka = false;
+function go(p){
+  if(!PAGES.includes(p)) p = 'teori';
+  if(p === 'dataosc' && !dataTerbuka) p = 'percobaan';
+  PAGES.forEach(x => $('pg-' + x).classList.toggle('act', x === p));
+  document.querySelectorAll('#nav button[data-p]').forEach(b => b.classList.toggle('act', b.dataset.p === p));
+  const nav = $('nav'), ab = nav.querySelector('.act');
+  if(ab && nav.scrollWidth > nav.clientWidth) nav.scrollLeft = ab.offsetLeft - nav.clientWidth / 2 + ab.offsetWidth / 2;
+  document.querySelector('main').scrollTop = 0;
+  if(p === 'dataosc'){ const box = $('tbl'); box.scrollTop = box.scrollHeight; }
+  $('menuLbl').textContent = ab ? ab.textContent.trim() : '';
+  menu(false);
+  try{ history.replaceState(null, '', '#' + p); }catch(e){}
+}
+function menu(open){
+  if(open) document.documentElement.style.setProperty('--hb', document.querySelector('header').getBoundingClientRect().bottom + 'px');
+  $('nav').classList.toggle('open', open); $('scrim').classList.toggle('open', open);
+  $('menuBtn').setAttribute('aria-expanded', open);
+}
+$('menuBtn').onclick = () => menu(!$('nav').classList.contains('open'));
+$('scrim').onclick = () => menu(false);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') menu(false); });
+document.querySelectorAll('#nav button[data-p]').forEach(b => b.onclick = () => go(b.dataset.p));
+document.querySelectorAll('[data-go-p]').forEach(b => b.onclick = () => go(b.dataset.goP));
+
+/* ---------- Warna dari token CSS (untuk canvas) ---------- */
+const C = {};
+(function(){
+  const cs = getComputedStyle(document.documentElement);
+  ['ink3','line2','acc','blue','green','grid','grid2'].forEach(k => C[k] = cs.getPropertyValue('--' + k).trim());
+})();
+
+/* ---------- Toast ---------- */
+function toast(msg, type='ok'){
+  const t = document.createElement('div'); t.className = 'toast ' + type; t.textContent = msg;
+  $('toasts').appendChild(t); setTimeout(() => t.remove(), 2800);
+}
+
+/* ==================================================================
+   SIMULASI ALAT — meniru processCommand() pada firmware ESP32
+   ================================================================== */
+const tunggu = ms => new Promise(r => setTimeout(r, ms));
+/* Satu tahap gerak motor: progress 0 → 100 % selama ms */
+function tahap(nama, ms){
+  return new Promise(res => {
+    const t0 = performance.now();
+    (function langkah(){
+      const p = Math.min(100, (performance.now() - t0) / ms * 100);
+      setProg(nama, p);
+      if(p >= 100) res(); else setTimeout(langkah, 80);
+    })();
+  });
+}
+function tekanLimit(...keys){
+  keys.forEach(k => S.d[k] = 1); renderLimits(S.d);
+  setTimeout(() => { keys.forEach(k => S.d[k] = 0); renderLimits(S.d); }, 700);
+}
+/* Perintah dijalankan berurutan, seperti antrian perintah pada firmware */
+let antrian = Promise.resolve();
+function get(c){
+  const jalan = antrian.then(() => jalankan(c));
+  antrian = jalan.catch(() => {});
+  return jalan;
+}
+async function jalankan(c){
+  const i = c.indexOf(':'), k = i < 0 ? c : c.slice(0, i), v = i < 0 ? null : parseFloat(c.slice(i + 1));
+  switch(k){
+    case 'MAGNET_OFF': S.magnet = false; await tunggu(150); toast('Magnet OFF'); break;
+    case 'SET_ROPE_Z': await aturTali(v); break;
+    case 'GESER_X_DEG': await geserSudut(v); break;
+    case 'HOME_X': await homingX('H_X'); break;
+    case 'HOME_ALL': await homingZY(); break;
+    case 'START_EKSPERIMEN': await startEksperimen(); break;
+    case 'REKAM_OFF': hentikanAyunan(); break;
+  }
+}
+async function homingX(nama){
+  await tahap(nama, 900 + S.posX * 6);
+  tekanLimit('limitX');
+  S.posX = 0;
+  toast('Homing X Selesai!');
+}
+async function homingZY(){
+  toast('Memulai Homing Z & Y...');
+  await tahap('H_Z', 1800); tekanLimit('limitZ');
+  await tahap('H_Y', 1800); tekanLimit('limitY1', 'limitY2');
+  await tahap('H_Y_NAIK', 3000);
+  S.d.panjang = 90;
+  toast('Homing Z & Y Selesai Sempurna!');
+}
+async function aturTali(mm){
+  mm = Math.max(90, mm);
+  const delta = Math.abs(mm - S.d.panjang);
+  if(delta >= 0.1) await tahap('TALI', Math.min(5000, 1200 + delta * 6));
+  else setProg('TALI', 100);
+  S.d.panjang = mm;
+  toast(`Gerak Sinkron Selesai | Tali Z: ${mm.toFixed(1)} mm | Gentri Y: ${Math.min(682, mm - 90).toFixed(1)} mm`);
+}
+async function geserSudut(th){
+  th = Math.min(SUDUT_MAX, Math.max(0, th));
+  const x = Math.min(MAX_LIMIT_X, S.d.panjang * Math.sin(th * Math.PI / 180));
+  toast(`Sudut ${th.toFixed(1)}° | Panjang Tali: ${S.d.panjang.toFixed(1)}mm -> Target X: ${x.toFixed(1)} mm`);
+  await homingX('HOME_X');
+  await tahap('JEDA', 2000);
+  toast('Magnet Menyala... Menunggu 3 detik...');
+  S.magnet = true;
+  await tahap('MAGNET', 3000);
+  toast('Menggerakkan Sumbu X...');
+  await tahap('GESER_X', 600 + x * 15);
+  S.posX = x; S.sudutSet = th;
+}
+async function startEksperimen(){
+  toast('🚀 START: Magnet Dimatikan...');
+  S.magnet = false;
+  mulaiAyunan(S.d.panjang, S.sudutSet || parseFloat($('inSudut').value), true);
+  await tunggu(1600);
+  S.posX = MAX_LIMIT_X;
+}
+
+/* ---------- Simulasi ayunan bandul & sensor ToF ----------
+   Sensor di titik setimbang: sinyal 1 saat bandul lewat (|x| kecil), 0 selain itu.
+   Satu periode = selang dua lintasan, persis seperti catatLintasan() di firmware. */
+const G_LOKAL = 9.781;   // m/s² (perkiraan g di Yogyakarta)
+const N_MAKS = 20;       // jumlah ayunan yang direkam pada simulasi
+const DT_SAMPEL = 0.033; // ±33 ms per sampel ToF (timing budget default VL53L0X)
+let sim = null;
+function buatAyunan(Lmm, th){
+  const L = Lmm / 1000, th0 = th * Math.PI / 180;
+  const T = 2 * Math.PI * Math.sqrt(L / G_LOKAL) * (1 + th0 * th0 / 16);   // koreksi sudut besar orde pertama
+  const A0 = L * Math.sin(th0), w = 2 * Math.PI / T;
+  const pass = [];
+  for(let k = 0; k <= 2 * N_MAKS; k++) pass.push((2 * k + 1) * T / 4 + (Math.random() - .5) * 0.006);
+  return {Lmm, T, A0, w, d:Math.min(0.018, A0 * 0.3), pass, nextK:2, ts:0, tEnd:pass[2 * N_MAKS] + 0.8, tau:90, wall0:performance.now()};
+}
+function sampel(t, hidup){
+  const A = sim.A0 * Math.exp(-t / sim.tau);
+  const hw = Math.asin(Math.min(1, sim.d / A)) / sim.w;   // setengah lebar pulsa (s)
+  const k = Math.max(0, Math.min(sim.pass.length - 1, Math.round((t - sim.T / 4) / (sim.T / 2))));
+  const sig = Math.abs(t - sim.pass[k]) < hw ? 1 : 0;
+  S.pts.push({t, sinyal:sig});
+  if(S.pts.length > 1000) S.pts.shift();
+  if(hidup){
+    if(sig !== S.prevSig){ S.lastSigChange = performance.now(); S.prevSig = sig; }
+    if(sig) S.sigHold = performance.now() + 250;
+  }
+  while(sim.nextK <= 2 * N_MAKS && t >= sim.pass[sim.nextK] + hw){
+    const Tk = sim.pass[sim.nextK] - sim.pass[sim.nextK - 2];
+    S.d.periode = Tk;
+    addRow(sim.pass[sim.nextK], {panjang:sim.Lmm, periode:Tk, gravitasi:4 * Math.PI * Math.PI * (sim.Lmm / 1000) / (Tk * Tk)});
+    sim.nextK += 2;
+  }
+}
+function majukanSim(tTarget, hidup){
+  while(sim && sim.ts <= Math.min(tTarget, sim.tEnd)){ sampel(sim.ts, hidup); sim.ts += DT_SAMPEL; }
+  if(sim && sim.ts > sim.tEnd){
+    sim = null; S.d.periode = 0;
+    if(hidup) toast('Pembacaan selesai · N = ' + S.recRows.length + ' ayunan');
+    updateSteps();
+  }
+}
+function mulaiAyunan(Lmm, th, hidup){
+  sim = buatAyunan(Lmm, th);
+  if(!hidup) majukanSim(Infinity, false);
+}
+function hentikanAyunan(){ sim = null; S.d.periode = 0; }
+
+async function cmd(url, btn, okMsg){
+  if(btn) btn.classList.add('loading');
+  try{ await get(url); toast(okMsg); }
+  catch(e){ toast('Perintah gagal dijalankan', 'err'); }
+  finally{ if(btn) btn.classList.remove('loading'); updateSteps(); }
+}
+const bolehKendali = () => true;
+
+/* ---------- Inputs ---------- */
+const clampIn = id => { const i = $(id), v = parseFloat(i.value); return isNaN(v) ? null : Math.min(+i.max, Math.max(+i.min, v)); };
+function syncInputs(){
+  const L = parseFloat($('inPanjang').value), th = parseFloat($('inSudut').value);
+  $('fPanjang').classList.toggle('err', !(L >= L_MIN && L <= L_MAX));
+  $('fSudut').classList.toggle('err', !(th >= SUDUT_MIN && th <= SUDUT_MAX));
+  calcX();
+}
+document.querySelectorAll('[data-step]').forEach(b => b.onclick = () => {
+  const i = $(b.dataset.step), v = (parseFloat(i.value) || 0) + +b.dataset.d;
+  i.value = Math.min(+i.max, Math.max(+i.min, v)); S.flags.set = false; syncInputs(); updateSteps();
+});
+['inPanjang','inSudut'].forEach(id => {
+  $(id).addEventListener('input', () => { S.flags.set = false; syncInputs(); updateSteps(); });
+  $(id).addEventListener('change', () => { const v = clampIn(id); if(v !== null) $(id).value = v; syncInputs(); });
+});
+const inputsOk = () => { const L = parseFloat($('inPanjang').value), th = parseFloat($('inSudut').value);
+  return L >= L_MIN && L <= L_MAX && th >= SUDUT_MIN && th <= SUDUT_MAX; };
+function calcX(){
+  const th = parseFloat($('inSudut').value), L = parseFloat($('inPanjang').value) || 0, el = $('calcX');
+  $('kvL').textContent = L > 0 ? L.toFixed(1) + ' cm' : '—';
+  $('kvTh').textContent = th > 0 ? th + '°' : '—';
+  const msg = th > SUDUT_MAX ? `Sudut maksimal ${SUDUT_MAX}°` : th < SUDUT_MIN ? `Sudut minimal ${SUDUT_MIN}°` : '';
+  el.hidden = !msg; el.textContent = msg;
+}
+
+/* ---------- Progress bar pada tombol ---------- */
+const LIMITS = [['limX','limitX'],['limY1','limitY1'],['limY2','limitY2'],['limZ','limitZ']];
+const TAHAP_SET = {
+  TALI:    [0,  50, 'Mengatur tali'],
+  HOME_X:  [50, 15, 'Homing X'],
+  JEDA:    [65,  5, 'Jeda 2 s'],
+  MAGNET:  [70, 10, 'Magnet ON'],
+  GESER_X: [80, 20, 'Menggeser X']
+};
+const TAHAP_HOMING = {
+  H_X:      [0,  20, 'Homing X'],
+  H_Z:      [20, 20, 'Homing Z'],
+  H_Y:      [40, 20, 'Homing Y'],
+  H_Y_NAIK: [60, 40, 'Gentri Y naik']
+};
+const TAHAP_RESET = {
+  H_X:  [0,  30, 'X → 0 mm'],
+  TALI: [30, 70, 'Tali → 90 mm']
+};
+let progBtn = null, progHtml = '', progMap = TAHAP_SET;
+function progStart(b, map, first){
+  if(progBtn){ toast('Tunggu, alat masih bekerja', 'err'); return false; }
+  progBtn = b; progHtml = b.innerHTML; progMap = map;
+  b.classList.add('prog');
+  b.innerHTML = '<span class="bar"></span><span class="lbl"></span>';
+  setProg(first, 0);
+  return true;
+}
+function setProg(tahapNama, pct){
+  const t = progMap[tahapNama];
+  if(!progBtn || !t) return;
+  const all = Math.round(t[0] + t[1] * Math.min(100, Math.max(0, pct)) / 100);
+  progBtn.querySelector('.bar').style.width = all + '%';
+  progBtn.querySelector('.lbl').textContent = t[2] + ' · ' + all + '%';
+}
+function progEnd(){
+  if(!progBtn) return;
+  progBtn.classList.remove('prog'); progBtn.innerHTML = progHtml; progBtn = null;
+}
+
+const actions = {
+  setPosisi: async b => {
+    const L = parseFloat($('inPanjang').value), th = parseFloat($('inSudut').value);
+    if(!(L >= L_MIN && L <= L_MAX)) return toast(`Panjang tali harus ${L_MIN}–${L_MAX} cm`, 'err');
+    if(!(th >= SUDUT_MIN && th <= SUDUT_MAX)) return toast(`Sudut harus ${SUDUT_MIN}–${SUDUT_MAX}°`, 'err');
+    const Lmm = +(L * CM).toFixed(1);
+    if(!progStart(b, TAHAP_SET, 'TALI')) return;
+    S.flags.set = false; updateSteps();
+    try{
+      await get(API.magnetOff);
+      await get(API.setPanjang(Lmm));
+      toast(`Panjang tali ${L} cm · lanjut simpangan`);
+      await get(API.geserX(th));
+      setProg('GESER_X', 100);
+      S.flags = {set:true, start:false};
+      toast(`Posisi siap · L = ${L} cm, θ = ${th}°`);
+    }catch(e){ toast('Set posisi gagal', 'err'); }
+    finally{ setTimeout(progEnd, 400); updateSteps(); }
+  },
+  start: () => $('dlgStart').showModal(),
+  homingAll: async b => {
+    if(!progStart(b, TAHAP_HOMING, 'H_X')) return;
+    S.flags.set = false; updateSteps();
+    try{
+      await get(API.homingX);
+      toast('Homing X selesai · lanjut Z & Y');
+      await get(API.homingZY);
+      toast('Homing semua sumbu selesai');
+    }catch(e){ toast('Homing gagal', 'err'); }
+    finally{ setTimeout(progEnd, 400); updateSteps(); }
+  },
+  resetPercobaan: async b => {
+    if(!confirm('Reset percobaan? Magnet dimatikan, sumbu X kembali ke 0 mm dan panjang tali ke 90 mm.')) return;
+    if(!progStart(b, TAHAP_RESET, 'H_X')) return;
+    S.flags.set = false; updateSteps();
+    if(S.rec) setRec(false);
+    get(API.rekamOff);
+    try{
+      await get(API.magnetOff);
+      await get(API.homingX);
+      await get(API.setPanjang(90));
+      setProg('TALI', 100);
+      S.flags = {set:false, start:false};
+      toast('Percobaan direset · alat di titik 0');
+    }catch(e){ toast('Reset gagal', 'err'); }
+    finally{ setTimeout(progEnd, 400); updateSteps(); }
+  }
+};
+document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => actions[b.dataset.act](b));
+$('dlgCancel').onclick = () => $('dlgStart').close();
+$('dlgOk').onclick = () => {
+  $('dlgStart').close();
+  mulaiEksperimen();
+  go('dataosc');
+  S.flags.start = true;
+  updateSteps();
+  cmd(API.start, null, 'Sumbu X sampai posisi maksimal');
+};
+
+/* ---------- Prosedur (stepper) ---------- */
+function updateSteps(){
+  const swinging = +S.d.periode > 0 && performance.now() - S.lastSigChange < 2500;
+  const done = [inputsOk(), S.flags.set, S.flags.start || swinging];
+  const cur = done.indexOf(false);
+  const siap = S.flags.set && !S.flags.start;
+  $('btnStart').disabled = !siap;
+  $('btnStart').title = siap ? '' : (S.flags.start ? 'Tekan Set Posisi lagi untuk percobaan berikutnya' : 'Tekan Set Posisi terlebih dahulu');
+  [...$('steps').children].forEach((li, i) => { li.classList.toggle('done', done[i]); li.classList.toggle('cur', i === cur); });
+}
+[...$('steps').children].forEach(li => li.onclick = () => $(li.dataset.go).focus());
+
+function renderLimits(d){
+  LIMITS.forEach(([el, k]) => {
+    const hit = +d[k] === 1; $(el).classList.toggle('hit', hit);
+    $(el).title = 'Limit ' + el.slice(3) + ': ' + (hit ? 'TERTEKAN' : 'BEBAS');
+  });
+}
+
+/* ==================================================================
+   DATA: Osiloskop (Gbr. 2) + Log Pengukuran
+   ================================================================== */
+const N_GETARAN = 10;
+function tanggalHariIni(){
+  const d = new Date();
+  return d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+}
+function perbaruiTabData(){
+  const tabData = document.querySelector('#nav button[data-p="dataosc"]');
+  tabData.disabled = !S.rec;
+  tabData.title = S.rec ? 'Data (4)' : 'Tekan Mulai di halaman Percobaan terlebih dahulu';
+}
+function setRec(on){
+  S.rec = on;
+  dataTerbuka = on;
+  perbaruiTabData();
+  if(on){ S.tglPraktik = tanggalHariIni(); S.pts = []; S.recRows = []; renderRingkasan(); }
+  else hentikanAyunan();
+  $('recBadge').classList.toggle('on', on); $('recBadge').textContent = on ? 'REC' : 'STOP';
+  $('kvRec').textContent = on ? 'REC' : 'STOP';
+  $('kvRec').style.color = on ? 'var(--red)' : '';
+}
+function mulaiEksperimen(){
+  S.rows = []; S.seq = 1; renderTable();
+  const th = parseFloat($('inSudut').value);
+  S.sudutRekam = th > 0 ? th : null;
+  setRec(true);
+}
+function addRow(t, d){
+  S.rows.push({no:S.seq++, t:+t.toFixed(2), L:+(+d.panjang).toFixed(1), T:+(+d.periode).toFixed(2), g:+(+d.gravitasi).toFixed(2)});
+  renderTable(true);
+  S.recRows.push(S.rows[S.rows.length - 1]); renderRingkasan();
+}
+function renderRingkasan(){
+  const r = S.recRows.slice(-N_GETARAN), n = r.length;
+  const Tavg = n ? r.reduce((s, x) => s + x.T, 0) / n : 0;
+  const L = n ? r[n - 1].L / 1000 : 0;
+  $('oN').textContent = S.recRows.length;
+  $('oG').textContent = Tavg > 0 && L > 0 ? (4 * Math.PI * Math.PI * L / (Tavg * Tavg)).toFixed(2) : '—';
+}
+function renderTable(fresh){
+  const tb = $('tbody'), box = $('tbl');
+  const diBawah = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+  if(!S.rows.length){
+    tb.innerHTML = '<tr class="empty-row"><td colspan="5">Belum ada data — tekan Mulai di halaman Percobaan.</td></tr>';
+    return;
+  }
+  tb.innerHTML = S.rows.map((r, i) =>
+    `<tr${fresh && i === S.rows.length - 1 ? ' class="new"' : ''}><td class="num">${String(r.no).padStart(3,'0')}</td><td class="num">${r.t.toFixed(2)}</td><td class="num">${(r.L / CM).toFixed(1)}</td><td class="num">${r.T.toFixed(2)}</td><td class="num g col-g">${r.g.toFixed(2)}</td></tr>`
+  ).join('');
+  if(diBawah) box.scrollTop = box.scrollHeight;
+}
+$('chkG').onchange = () => {
+  S.hideG = !$('chkG').checked;
+  $('tbl').classList.toggle('hide-g', S.hideG);
+  $('oscInfo').classList.toggle('hide-g', S.hideG);
+};
+
+/* ---------- Gbr. 2: osiloskop ---------- */
+function updateChartMsg(){
+  const el = $('chartEmpty');
+  const msg = S.pts.length ? '' : (S.rec ? 'Menunggu bandul dilepas…' : 'Tekan Mulai untuk merekam sinyal.');
+  if(el.textContent !== msg) el.textContent = msg;
+  el.style.display = msg ? 'grid' : 'none';
+}
+function drawChart(ctx, w, h){
+  const pad = {l:36, r:16, t:26, b:40}, pw = w - pad.l - pad.r, ph = h - pad.t - pad.b;
+  const pts = S.pts, lo = -0.25, hi = 1.25, WIN = 10;
+  const Y = v => pad.t + (1 - (v - lo) / (hi - lo)) * ph;
+  const t1 = pts.length ? pts[pts.length - 1].t : 0, t0 = Math.max(0, t1 - WIN);
+  const X = t => pad.l + (t - t0) / WIN * pw;
+  ctx.lineWidth = 1; ctx.font = '11px ui-monospace,Consolas,monospace';
+  ctx.textAlign = 'center';
+  for(let s = Math.ceil(t0); s <= t0 + WIN; s++){
+    const x = X(s); ctx.strokeStyle = s % 5 ? C.grid : C.grid2;
+    ctx.beginPath(); ctx.moveTo(x, pad.t); ctx.lineTo(x, pad.t + ph); ctx.stroke();
+    ctx.fillStyle = C.ink3; ctx.fillText(s, x, pad.t + ph + 15);
+  }
+  [[1, '1'], [0, '0']].forEach(([v, lbl]) => {
+    ctx.strokeStyle = C.grid2; ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, Y(v)); ctx.lineTo(pad.l + pw, Y(v)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = v ? C.acc : C.ink3; ctx.textAlign = 'right'; ctx.fillText(lbl, pad.l - 8, Y(v) + 4);
+  });
+  ctx.fillStyle = C.ink3; ctx.textAlign = 'center'; ctx.font = 'italic 12px "Palatino Linotype",Georgia,serif';
+  ctx.fillText('waktu t (s)', pad.l + pw / 2, h - 6);
+  ctx.textAlign = 'left'; ctx.fillText('sinyal sensor s', pad.l, 15);
+
+  const edges = [];
+  for(let i = 1; i < pts.length; i++) if(pts[i].sinyal && !pts[i - 1].sinyal) edges.push(pts[i].t);
+  const dt = edges.length > 1 ? edges[edges.length - 1] - edges[edges.length - 2] : null;
+
+  const vis = pts.filter(p => p.t >= t0 - .5);
+  if(vis.length > 1){
+    ctx.save(); ctx.beginPath(); ctx.rect(pad.l, 0, pw, h); ctx.clip();
+    ctx.fillStyle = 'rgba(194,65,12,.10)';
+    for(let i = 1; i < vis.length; i++) if(vis[i - 1].sinyal) ctx.fillRect(X(vis[i - 1].t), Y(1), X(vis[i].t) - X(vis[i - 1].t), Y(0) - Y(1));
+    ctx.beginPath(); ctx.moveTo(X(vis[0].t), Y(vis[0].sinyal));
+    for(let i = 1; i < vis.length; i++){ ctx.lineTo(X(vis[i].t), Y(vis[i - 1].sinyal)); ctx.lineTo(X(vis[i].t), Y(vis[i].sinyal)); }
+    ctx.strokeStyle = C.acc; ctx.lineWidth = 2.2; ctx.lineJoin = 'miter'; ctx.stroke();
+    if(dt && edges[edges.length - 2] >= t0){
+      const xa = X(edges[edges.length - 2]), xb = X(edges[edges.length - 1]), yy = Y(1) - 10;
+      ctx.strokeStyle = C.blue; ctx.fillStyle = C.blue; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(xa, yy - 5); ctx.lineTo(xa, yy + 5); ctx.moveTo(xb, yy - 5); ctx.lineTo(xb, yy + 5); ctx.moveTo(xa, yy); ctx.lineTo(xb, yy); ctx.stroke();
+      ctx.font = '11px ui-monospace,Consolas,monospace'; ctx.textAlign = 'center';
+      ctx.fillText('Δt = ' + dt.toFixed(3) + ' s', (xa + xb) / 2, yy - 6);
+    }
+    ctx.restore();
+  }
+}
+const cv = $('chart'), ctx = cv.getContext('2d');
+function draw(){
+  updateChartMsg();
+  $('oJarak').textContent = +S.d.panjang > 0 ? (+S.d.panjang / CM).toFixed(1) : '—';
+  const lewat = performance.now() < S.sigHold, ob = $('oBandul');
+  if(ob.classList.contains('on') !== lewat){ ob.classList.toggle('on', lewat); ob.setAttribute('aria-label', lewat ? 'Bandul lewat' : 'Bandul tidak terdeteksi'); }
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if(!w) return;
+  if(cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)){ cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+  drawChart(ctx, w, h);
+}
+/* Grafik untuk cetak: digambar ulang beresolusi tinggi lalu dipasang sebagai gambar */
+function snapshotGrafik(){
+  const W = 600, H = 340, K = 3, off = document.createElement('canvas');
+  off.width = W * K; off.height = H * K;
+  const c = off.getContext('2d');
+  c.setTransform(K, 0, 0, K, 0, 0);
+  drawChart(c, W, H);
+  $('chartImg').src = off.toDataURL('image/png');
+}
+
+/* ---------- Export XLSX ---------- */
+const TABEL_CRC = Array.from({length:256}, (_, n) => {
+  for(let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1;
+  return n >>> 0;
+});
+function crc32(data){
+  let c = 0xFFFFFFFF;
+  for(let i = 0; i < data.length; i++) c = TABEL_CRC[(c ^ data[i]) & 255] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function buatZip(berkas){
+  const enc = new TextEncoder(), bagian = [], pusat = [];
+  const u16 = n => [n & 255, n >>> 8 & 255];
+  const u32 = n => [n & 255, n >>> 8 & 255, n >>> 16 & 255, n >>> 24 & 255];
+  let offset = 0, ukuranPusat = 0;
+  berkas.forEach(([nama, isi]) => {
+    const n = enc.encode(nama), d = enc.encode(isi), crc = crc32(d);
+    const umum = [...u16(20), ...u16(0), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(d.length), ...u32(d.length), ...u16(n.length), ...u16(0)];
+    const lokal = new Uint8Array([0x50, 0x4B, 3, 4, ...umum]);
+    const pst = new Uint8Array([0x50, 0x4B, 1, 2, ...u16(20), ...umum, ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset)]);
+    bagian.push(lokal, n, d);
+    pusat.push(pst, n);
+    offset += lokal.length + n.length + d.length;
+    ukuranPusat += pst.length + n.length;
+  });
+  const akhir = new Uint8Array([0x50, 0x4B, 5, 6, ...u16(0), ...u16(0), ...u16(berkas.length), ...u16(berkas.length), ...u32(ukuranPusat), ...u32(offset), ...u16(0)]);
+  return new Blob([...bagian, ...pusat, akhir], {type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+function buatXlsx(baris){
+  const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  const NS = 'http://schemas.openxmlformats.org/';
+  const kolom = i => String.fromCharCode(65 + i);
+  const aman = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const sel = (v, i, r) => typeof v === 'number'
+    ? `<c r="${kolom(i)}${r}"><v>${v}</v></c>`
+    : `<c r="${kolom(i)}${r}" t="inlineStr"><is><t>${aman(v)}</t></is></c>`;
+  const data = baris.map((b, r) => `<row r="${r + 1}">${b.map((v, i) => sel(v, i, r + 1)).join('')}</row>`).join('');
+  return buatZip([
+    ['[Content_Types].xml', XML + '<Types xmlns="' + NS + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+    ['_rels/.rels', XML + '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + NS + 'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml', XML + '<workbook xmlns="' + NS + 'spreadsheetml/2006/main" xmlns:r="' + NS + 'officeDocument/2006/relationships"><sheets><sheet name="Data Bandul" sheetId="1" r:id="rId1"/></sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels', XML + '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + NS + 'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>'],
+    ['xl/worksheets/sheet1.xml', XML + '<worksheet xmlns="' + NS + 'spreadsheetml/2006/main"><cols><col min="1" max="' + baris[0].length + '" width="18" customWidth="1"/></cols><sheetData>' + data + '</sheetData></worksheet>']
+  ]);
+}
+$('btnXlsx').onclick = () => {
+  if(!S.rows.length) return toast('Belum ada data untuk diekspor', 'err');
+  try{
+    const head = ['No','Waktu (s)','Panjang Tali (cm)','Periode (s)'].concat(S.hideG ? [] : ['Gravitasi (m/s2)']);
+    const isi = S.rows.map(r => [r.no, r.t, +(r.L / CM).toFixed(1), r.T].concat(S.hideG ? [] : [r.g]));
+    const url = URL.createObjectURL(buatXlsx([head, ...isi]));
+    const a = document.createElement('a');
+    a.href = url;
+    const panjang = +(S.rows[S.rows.length - 1].L / CM).toFixed(1);
+    const sudut = +S.sudutRekam > 0 ? +(+S.sudutRekam).toFixed(1) : parseFloat($('inSudut').value);
+    a.download = 'Bandul_IOT ' + panjang + ' cm ' + sudut + ' derajat_' + (S.tglPraktik || tanggalHariIni()) + '.xlsx';
+    a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    toast('XLSX diunduh · ' + S.rows.length + ' baris');
+  }catch(e){ toast('Gagal membuat file XLSX', 'err'); }
+};
+
+/* ---------- Cetak ---------- */
+function siapkanCetak(){
+  const status = $('hdrStatus').innerHTML.replace(/\sid="[^"]*"/g, '');
+  document.querySelectorAll('.ph-status').forEach(el => el.innerHTML = status);
+  const tgl = new Date().toLocaleDateString('id-ID', {day:'numeric', month:'long', year:'numeric'});
+  document.querySelectorAll('.pf-tgl').forEach(el => el.textContent = tgl);
+  snapshotGrafik();
+}
+function cetak(satu){
+  $('dlgCetak').close();
+  PAGES.forEach(p => $('pg-' + p).classList.toggle('cetak-ini', satu && $('pg-' + p).classList.contains('act')));
+  document.documentElement.classList.toggle('cetak-satu', satu);
+  siapkanCetak();
+  setTimeout(() => window.print(), 60);
+}
+window.addEventListener('beforeprint', siapkanCetak);
+window.addEventListener('afterprint', () => document.documentElement.classList.remove('cetak-satu'));
+$('btnCetak').onclick = () => { menu(false); $('dlgCetak').showModal(); };
+$('cetakSemua').onclick = () => cetak(false);
+$('cetakIni').onclick = () => cetak(true);
+$('cetakBatal').onclick = () => $('dlgCetak').close();
+
+document.addEventListener('keydown', e => {
+  if(e.target.closest('input,textarea,dialog') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if(e.key >= '1' && e.key <= String(PAGES.length)){ e.preventDefault(); go(PAGES[+e.key - 1]); }
+});
+
+function frame(){
+  requestAnimationFrame(frame);
+  if(sim) majukanSim((performance.now() - sim.wall0) / 1000, true);
+  draw();
+}
+
+/* ---------- Mulai: tampilkan satu percobaan yang sudah selesai (L = 50 cm, θ = 10°) ---------- */
+syncInputs();
+renderLimits(S.d);
+S.d.panjang = 500; S.sudutSet = 10; S.posX = MAX_LIMIT_X;
+mulaiEksperimen();
+mulaiAyunan(500, 10, false);
+S.flags = {set:true, start:true};
+renderTable();
+updateSteps();
+siapkanCetak();
+go(location.hash.slice(1));
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
